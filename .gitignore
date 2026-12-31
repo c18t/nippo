@@ -246,5 +246,6 @@ $RECYCLE.BIN/
 
 ## working dir ##
 .claude/settings.local.json
+.claude/worktrees/
 .playwright-mcp/
 assets/index.html
