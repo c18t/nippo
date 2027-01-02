@@ -133,3 +133,33 @@ article {
     }
   }
 }
+
+/* 前後の月へのリンク */
+.month-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem; /* 44px minimum touch target */
+    padding: var(--space-sm) var(--space-md);
+    border-radius: 8px;
+    color: var(--color-accent);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: var(--color-accent-light);
+      text-decoration: none;
+    }
+  }
+
+  /* 前の月がないときも、次の月は右端に置く */
+  a[rel='next'] {
+    margin-left: auto;
+  }
+}

@@ -38,4 +38,12 @@
     </tbody>
   </table>
 </div>
+<nav class="month-nav" aria-label="前後の月">
+  {{- with .PrevMonth }}
+  <a href="/{{ .PathString }}" rel="prev">← {{ .TitleString }}</a>
+  {{- end }}
+  {{- with .NextMonth }}
+  <a href="/{{ .PathString }}" rel="next">{{ .TitleString }} →</a>
+  {{- end }}
+</nav>
 {{- end }}
