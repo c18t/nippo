@@ -39,45 +39,27 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 
 ## Development Environment
 
-This project uses Dev Containers (Codespaces or VS Code).
-[mise](https://mise.jdx.dev/) for managing development tools
-and [pnpm](https://pnpm.io/) for Node.js package management.
+Development tools are managed via [mise](https://mise.jdx.dev/), and Node.js
+packages via [pnpm](https://pnpm.io/). You can work either directly on the host
+or inside the Dev Container (Codespaces or VS Code).
 
-### Environment Check Before Code Modifications
+### Working in a Git Worktree
 
-**Before starting any code changes, verify your development environment and
-adapt your workflow accordingly:**
+Do not change files directly on `main`. Work on a branch in its own git
+worktree, both on the host and inside the Dev Container:
 
-1. **Check if you're in a DevContainer:**
+- If you are already in a non-`main` worktree, continue there.
+- If you are on `main`, create a worktree before changing any files. If your
+  tools or the user already manage worktrees, follow that instead:
 
-   ```bash
-   echo $DEVCONTAINER
-   ```
+  ```bash
+  git worktree add ../<directory> -b <branch> main
+  ```
 
-   - If the variable is set (not empty): you're inside a DevContainer
-   - If the variable is unset (empty): you're outside a DevContainer
-
-2. **Choose workflow based on environment:**
-
-   **Inside DevContainer:**
-   - If on `main` branch: Ask the user if they want to create a new branch worktree
-   - If on a non-`main` worktree: Proceed with implementation
-
-   **Outside DevContainer:**
-   - Use the `container-use` workflow described below
-
-### container-use
-
-ALWAYS use ONLY Environments for ANY and ALL file, code, or shell operations—NO
-EXCEPTIONS—even for simple or generic requests.
-
-DO NOT install or use the git cli with the environment_run_cmd tool. All
-environment tools will handle git operations for you. Changing ".git" yourself
-will compromise the integrity of your environment.
-
-You MUST inform the user how to view your work using
-`container-use log <env_id>` AND `container-use checkout <env_id>`.
-Failure to do this will make your work inaccessible to others.
+Run the initial setup below in every new worktree, because `node_modules` is not
+shared between worktrees. `mise trust` in the main checkout also covers its
+worktrees. If neither is trusted, tools started by the pre-commit hook fail with
+"Config files ... are not trusted".
 
 ### Initial Setup
 
@@ -88,11 +70,18 @@ mise run setup    # Installs tools, pnpm packages, and pre-commit hooks
 
 This installs:
 
-- Node.js 25
+- Node.js 26
 - Python 3
-- pnpm, pre-commit, container-use, gh, and other CLI tools
+- pnpm, pre-commit, gh, and other CLI tools
 - All dependencies from package.json
 - pre-commit hooks
+
+Commits are not checked until the pre-commit hook is installed, and nothing
+warns you about it. Confirm that the hook exists before the first commit:
+
+```bash
+test -f "$(git rev-parse --git-path hooks/pre-commit)" || mise run setup:pre-commit
+```
 
 ### Essential Commands
 

@@ -24,7 +24,7 @@ templates.
 - **mise** - Development tool version manager
   - Node.js 25
   - Python 3
-  - container-use, gh, jq, shellcheck, yamllint, and other CLI tools
+  - gh, jq, shellcheck, yamllint, and other CLI tools
 - **pre-commit** - Git hook manager for code quality
 - **Prettier** - Code formatter
 - **markdownlint-cli2** - Markdown linter
@@ -142,7 +142,7 @@ Go server is maintained separately.
 
 ### Tool Management
 
-- **All tools managed by mise** (specified in `.mise.toml`)
+- **All tools managed by mise** (specified in `mise.toml`)
 - Node.js version: 25
 - Package manager: pnpm (lockfile: `pnpm-lock.yaml`)
 - mise tasks defined for common operations (setup, build, dev)
@@ -166,10 +166,9 @@ All managed via pnpm (see `package.json`):
 
 ### Tool Dependencies
 
-Managed via mise (see `.mise.toml`):
+Managed via mise (see `mise.toml`):
 
 - Node.js, Python
-- container-use (Docker/container management)
 - gh (GitHub CLI)
 - jq (JSON processor)
 - pre-commit
@@ -186,9 +185,9 @@ Managed via mise (see `.mise.toml`):
 ### Setup Steps
 
 1. Clone repository
-2. Run `mise trust` to trust the `.mise.toml` configuration
+2. Run `mise trust` to trust the `mise.toml` configuration
 3. Run `mise run setup` to:
-   - Install all tools specified in `.mise.toml`
+   - Install all tools specified in `mise.toml`
    - Install pnpm packages
    - Set up Claude Code MCP servers (if `.mcp.json` exists)
    - Install pre-commit hooks

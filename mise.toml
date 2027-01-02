@@ -4,11 +4,10 @@
 
 [tools]
 # languages
-node = "25"
+node = "26"
 python = "3"
 
 # tools
-container-use = "latest"
 gh = "latest"
 jq = "latest"
 pipx = "latest"
@@ -26,13 +25,13 @@ depends = ["setup:mise", "setup:pnpm", "setup:claude-mcp", "setup:pre-commit"]
 [tasks."setup:mise"]
 description = "Install dev dependencies with mise"
 run = "mise install -y"
-sources = ['.mise.toml']
+sources = ['mise.toml']
 
 [tasks."setup:pnpm"]
 description = "Set up pnpm packages"
 depends = ["setup:mise"]
 run = "pnpm install"
-sources = ['package.json', 'pnpm-lock.yaml', '.mise.toml']
+sources = ['package.json', 'pnpm-lock.yaml', 'mise.toml']
 outputs = ['node_modules/.pnpm/lock.yaml']
 
 [tasks."setup:claude-mcp"]
