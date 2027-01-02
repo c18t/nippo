@@ -26,7 +26,7 @@
   --leading-normal: 1.5;
   --leading-relaxed: 1.85;
 
-  /* Font Stacks */
+  /* Font Stacks: システムフォントだけを使い、Web フォントは読み込まない */
   --font-base:
     'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, system-ui,
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
@@ -40,6 +40,16 @@
 
   /* Motion */
   --transition-theme: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /*
+   * コントラスト比の基準 (WCAG AA)
+   * - 文字と背景: ライト・ダークとも 4.5:1 以上
+   * - フォーカス表示の枠線と背景: 3:1 以上
+   * NOTE: 次の色は、ページとカードの背景 (bg-primary / bg-secondary) に対して
+   * 4.5:1 に届いていない
+   * - --color-text-tertiary (ライト・ダーク)
+   * - --color-sun, --color-sat (ライト)
+   */
 
   /* Color Tokens - Light Mode (default) */
   --color-bg-primary: #fafaf9;
