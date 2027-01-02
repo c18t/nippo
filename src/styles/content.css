@@ -50,6 +50,10 @@ article {
     padding-left: 38px;
   }
 
+  /*
+   * Markdown の原文の改行をそのまま見せる。改行は pre-wrap で出すので、
+   * Markdown の変換で入る <br> は、二重に改行されないように隠す
+   */
   p {
     white-space: pre-wrap;
 
