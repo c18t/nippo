@@ -51,9 +51,9 @@ echo "enabled MCP servers: ${MCP}"
 [tasks."setup:pre-commit"]
 description = "Set up pre-commit hooks"
 depends = ["setup:mise"]
+# sources と outputs は書かない。worktree ではフックがメイン側の .git/hooks に入り、
+# outputs のパスが存在しないため。何度実行しても問題なく、すぐ終わる
 run = "pre-commit install"
-sources = ['.pre-commit-config.yaml']
-outputs = ['.git/hooks/pre-commit']
 
 [tasks.build]
 description = "Build the project"
