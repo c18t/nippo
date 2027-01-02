@@ -3,39 +3,15 @@
 This file provides guidance to AI assistants (Claude Code and other agents) when
 working with code in this repository.
 
-> **For comprehensive project context**, see `openspec/project.md` which
-> contains detailed information about:
->
-> - Project purpose and goals
-> - Complete tech stack and dependencies
-> - Architecture patterns and conventions
-> - Testing strategy and constraints
-> - Domain context and external dependencies
+## Project Overview
 
-This file focuses on **practical commands and development workflows**.
+This repository holds the HTML templates and frontend assets (CSS/JS) of
+[nippo.c18t.me](https://nippo.c18t.me), a site that displays daily reports
+(nippo). A separate Go program,
+[nippo-cli](https://github.com/c18t/nippo-cli), renders the templates. It is not
+part of this repository.
 
-<!-- OPENSPEC:START -->
-
-## OpenSpec Instructions
-
-These instructions are for AI assistants working in this project.
-
-Always open `@/openspec/AGENTS.md` when the request:
-
-- Mentions planning or proposals (words like proposal, spec, change, plan)
-- Introduces new capabilities, breaking changes, architecture shifts, or big
-  performance/security work
-- Sounds ambiguous and you need the authoritative spec before coding
-
-Use `@/openspec/AGENTS.md` to learn:
-
-- How to create and apply change proposals
-- Spec format and conventions
-- Project structure and guidelines
-
-Keep this managed block so 'openspec update' can refresh the instructions.
-
-<!-- OPENSPEC:END -->
+There are no automated tests. Check changes with `mise run dev`.
 
 ## Development Environment
 
@@ -96,21 +72,22 @@ mise run dev      # or: mise run d
 
 ```bash
 mise run build    # or: mise run b
-                  # Build production assets to output/ directory
+                  # Build production assets to assets/ directory
 pnpm build        # Direct pnpm invocation
 ```
 
 The build process:
 
-- Compiles `src/css/style.css` → `output/style.css`
-- Compiles `src/js/main.ts` → `output/main.js`
+- Checks types with `tsc`
+- Compiles `src/nippo.css` → `assets/nippo.css`
+- Compiles `src/nippo.ts` → `assets/nippo.js`
 - Uses Lightning CSS for CSS transformation and minification
 - Targets browsers with `>= 0.25%` usage
 
 **Preview:**
 
 ```bash
-pnpm preview      # Preview production build locally
+pnpm preview      # Serve assets/ locally (there is no index page)
 ```
 
 **Code Quality:**
@@ -151,11 +128,18 @@ This runs:
 ## Project Structure
 
 ```text
-src/                    # Frontend asset sources
-  ├── css/
-  │   └── style.css     # Main stylesheet
-  └── js/
-      └── main.ts       # Main TypeScript entry point
+src/                    # Frontend asset sources (Vite root)
+  ├── index.html        # Sample page for the development server
+  ├── nippo.css         # CSS entry point, imports styles/ in order
+  ├── nippo.ts          # TypeScript entry point
+  ├── components/       # Lit custom elements (theme toggle)
+  ├── modules/          # Other TypeScript modules (none yet)
+  └── styles/
+      ├── reset.css     # Browser reset only
+      ├── tokens.css    # Design tokens, light and dark colors
+      ├── base.css      # Typography, links, motion, focus indicators
+      ├── layout.css    # Header, main, footer, responsive, print
+      └── content.css   # Article and calendar
 
 templates/              # Go html/template format HTML templates
   ├── _layout.html      # Base layout template
@@ -165,17 +149,14 @@ templates/              # Go html/template format HTML templates
   ├── nippo.html        # Nippo page template
   └── calender.html     # Calendar page template
 
-output/                 # Build output directory (git ignored)
-  ├── style.css         # Compiled CSS
-  └── main.js           # Compiled JavaScript
-
-test/                   # Vite public directory for test files
-
-openspec/               # OpenSpec documentation
-  ├── project.md        # Project context and specifications
-  ├── AGENTS.md         # OpenSpec workflow instructions
-  ├── specs/            # Specification documents
-  └── changes/          # Change proposals
+assets/                 # Build output and static files (committed to git)
+  ├── nippo.css         # Compiled CSS
+  ├── nippo.js          # Compiled JavaScript
+  ├── privacy.html      # Privacy policy page
+  ├── terms.html        # Terms of service page
+  ├── nippo_ogp.png     # Open Graph image
+  ├── opensearch.xml    # OpenSearch description
+  └── robots.txt
 ```
 
 ## Build Configuration
@@ -183,15 +164,18 @@ openspec/               # OpenSpec documentation
 The project uses Vite with Lightning CSS:
 
 - **vite.config.ts**: Main build configuration
-  - Input: `src/css/style.css`, `src/js/main.ts`
-  - Output: `output/style.css`, `output/main.js` (no hash in filenames)
-  - `emptyOutDir: false` - build doesn't clear output directory
+  - Input: `src/nippo.css`, `src/nippo.ts`
+  - Output: `assets/nippo.css`, `assets/nippo.js` (no hash in filenames)
+  - `emptyOutDir: false` - build doesn't clear `assets/`, which also holds
+    static files that are not built
 - **Lightning CSS**: CSS transformer and minifier
   - Browser target: `>= 0.25%` usage
   - Custom media queries enabled
 - **TypeScript**: Strict mode enabled
-  - ES2020 target
-  - Module bundling via Vite
+  - ES2022 target
+  - Type checking by `tsc`, module bundling via Vite
+- **.github/workflows/build.yaml**: Builds on every branch push except `main`,
+  and commits `assets/` to the branch if the output changed
 
 ## Development Workflow
 
@@ -201,13 +185,16 @@ The project uses Vite with Lightning CSS:
    - `pre-commit run --all-files` or
    - Let pre-commit hooks run automatically on commit
 4. **Build for production**: `mise run build`
-5. **Test the build**: Check `output/` directory or run `pnpm preview`
+5. **Test the build**: Check `assets/` directory or run `pnpm preview`
 
 ## Notes for AI Assistants
 
 - HTML templates in `templates/` use Go's `html/template` syntax. They are NOT
   processed by Vite
-- Only modify files in `src/` for frontend changes
-- The `output/` directory should not be edited manually
+- Only modify files in `src/` for CSS and TypeScript changes
+- Do not edit `assets/nippo.css` and `assets/nippo.js` manually. They are build
+  output. Edit the other files in `assets/` directly
+- In CSS, nest pseudo-classes and descendant selectors inside their parent rule.
+  Lightning CSS compiles the nesting
 - Asset filenames are fixed (no content hashing) for Go template integration
 - Use `mise run` commands instead of direct npm/pnpm for consistency

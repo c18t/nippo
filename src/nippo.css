@@ -1,3 +1,4 @@
+/* 読み込み順に意味がある。リセットを最初に置き、あとのファイルで上書きする */
 @import 'styles/reset.css';
 @import 'styles/tokens.css';
 @import 'styles/base.css';
