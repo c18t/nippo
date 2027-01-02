@@ -4,11 +4,10 @@
 
 [tools]
 # languages
-node = "25"
+node = "26"
 python = "3"
 
 # tools
-container-use = "latest"
 gh = "latest"
 jq = "latest"
 pipx = "latest"
@@ -26,13 +25,13 @@ depends = ["setup:mise", "setup:pnpm", "setup:claude-mcp", "setup:pre-commit"]
 [tasks."setup:mise"]
 description = "Install dev dependencies with mise"
 run = "mise install -y"
-sources = ['.mise.toml']
+sources = ['mise.toml']
 
 [tasks."setup:pnpm"]
 description = "Set up pnpm packages"
 depends = ["setup:mise"]
 run = "pnpm install"
-sources = ['package.json', 'pnpm-lock.yaml', '.mise.toml']
+sources = ['package.json', 'pnpm-lock.yaml', 'mise.toml']
 outputs = ['node_modules/.pnpm/lock.yaml']
 
 [tasks."setup:claude-mcp"]
@@ -67,17 +66,16 @@ alias = "d"
 run = "pnpm dev"
 
 [tasks.devcontainer-up]
-description = "Start devcontainer and run ccmanager with Claude Code"
+description = "Start devcontainer and run Claude Code in it"
 alias = "dev-up"
 run = """
 #!/usr/bin/env -S bash -euo pipefail
 if [ "${DEVCONTAINER:-false}" == "true" ]; then
   mise run dev-up:claude-code-stop-autoupdates
-  mise run dev-up:ccmanager-skip-permissions
-  mise run dev-up:ccmanager-worktree-settings
-  ccmanager
+  claude --dangerously-skip-permissions
 else
-  ccmanager --devc-up-command 'devcontainer up --workspace-folder .' --devc-exec-command 'devcontainer exec --workspace-folder . -- claude --dangerously-skip-permissions'
+  devcontainer up --workspace-folder .
+  devcontainer exec --workspace-folder . -- claude --dangerously-skip-permissions
 fi
 """
 
@@ -96,39 +94,4 @@ fi
 TMPFILE=$(mktemp)
 jq '.autoInstallIdeExtension=false|.autoUpdates=false' ${SETTING} > ${TMPFILE} && mv ${TMPFILE} ${SETTING}
 echo 'disabled claude code autoupdates and extension installation'
-"""
-
-[tasks."dev-up:ccmanager-skip-permissions"]
-description = "Set up ccmanager to skip permissions"
-run = """
-#!/usr/bin/env -S bash -euo pipefail
-if [ "${DEVCONTAINER:-false}" != "true" ]; then
-  echo 'YOU ARE NOT IN DEVCONTAINER. Abort.'
-  exit 1
-fi
-SETTING=~/.config/ccmanager/config.json
-if [ ! -e ${SETTING} ]; then
-  ccmanager --help 2>&1 >/dev/null
-fi
-TMPFILE=$(mktemp)
-jq .commandPresets.presets[0].args='["--dangerously-skip-permissions"]' ${SETTING} > ${TMPFILE} && mv ${TMPFILE} ${SETTING}
-echo 'made ccmanager skip permissions'
-"""
-
-[tasks."dev-up:ccmanager-worktree-settings"]
-description = "Set up ccmanager worktree auto-directory settings"
-run = """
-#!/usr/bin/env -S bash -euo pipefail
-if [ "${DEVCONTAINER:-false}" != "true" ]; then
-  echo 'YOU ARE NOT IN DEVCONTAINER. Abort.'
-  exit 1
-fi
-SETTING=~/.config/ccmanager/config.json
-if [ ! -e ${SETTING} ]; then
-  ccmanager --help 2>&1 >/dev/null
-fi
-TMPFILE=$(mktemp)
-jq '.worktree.autoDirectory=true|.worktree.autoDirectoryPattern="../{project}-{branch}"' \
-  ${SETTING} > ${TMPFILE} && mv ${TMPFILE} ${SETTING}
-echo 'configured ccmanager worktree auto-directory settings'
 """

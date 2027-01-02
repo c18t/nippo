@@ -18,8 +18,6 @@ case ":$PATH:" in
 esac
 # 明示的に指定しないとワークスペースに作られてしまう
 pnpm config set store-dir "${PNPM_HOME}/store"
-# node-gyp がないと node-pty のビルドスクリプトで落ちる
-pnpm i -g node-gyp
 # mise run setup:pnpm で初回インストールすると非常に古い pnpm で動いてしまうため個別に実行
 pnpm i
 
